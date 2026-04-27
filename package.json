@@ -1,0 +1,32 @@
+{
+  "name": "autotesting-js",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "playwright test",
+    "test:headed": "playwright test --headed",
+    "test:report": "playwright show-report",
+    "test:alerts": "playwright test tests/alerts.spec.js",
+    "test:form": "playwright test tests/practice-form.spec.js",
+    "test:textbox": "playwright test tests/text-box.spec.js",
+    "test:tooltips": "playwright test tests/tool-tips.spec.js",
+    "test:select": "playwright test tests/select-menu.spec.js"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/maksim213213/AutoTesting-JS.git"
+  },
+  "keywords": [],
+  "author": "",
+  "license": "ISC",
+  "type": "module",
+  "bugs": {
+    "url": "https://github.com/maksim213213/AutoTesting-JS/issues"
+  },
+  "homepage": "https://github.com/maksim213213/AutoTesting-JS#readme",
+  "devDependencies": {
+    "@faker-js/faker": "^10.4.0",
+    "@playwright/test": "^1.59.1"
+  }
+}
