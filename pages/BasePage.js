@@ -6,6 +6,9 @@ export class BasePage {
   }
 
   async open(path = '/') {
-    await this.page.goto(path);
+    // `domcontentloaded` instead of the default `load` — demoqa keeps loading
+    // ad iframes/images after DOMContentLoaded, and we block ad domains in
+    // fixtures.js anyway, so waiting for `load` only slows the suite down.
+    await this.page.goto(path, { waitUntil: 'domcontentloaded' });
   }
 }

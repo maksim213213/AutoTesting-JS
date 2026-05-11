@@ -15,8 +15,9 @@ const RUN_THIS = process.env.runThis ?? process.env.RUN_THIS;
 
 export default defineConfig({
   testDir: './tests',
-  timeout: 45000,
-  retries: 1,
+  timeout: 60000,
+  // Two retries in CI to absorb demoqa.com slowdowns from GitHub Actions runners.
+  retries: process.env.CI ? 2 : 1,
   // Limit default parallelism: demoqa.com slows down under heavy load when
   // running Chromium + Firefox suites concurrently. CI can override with the
   // `--workers` flag or the WORKERS env var.
@@ -47,7 +48,8 @@ export default defineConfig({
     video: 'retain-on-failure',
     trace: 'retain-on-failure',
     actionTimeout: 15000,
-    navigationTimeout: 20000,
+    // demoqa.com is sluggish from GitHub Actions runners — give it room to load.
+    navigationTimeout: 60000,
   },
   projects: [
     {
