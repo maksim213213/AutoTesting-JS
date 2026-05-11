@@ -5,8 +5,10 @@
   "main": "index.js",
   "scripts": {
     "test": "playwright test",
+    "test:chromium": "playwright test --project=chromium",
+    "test:firefox": "playwright test --project=firefox",
     "test:headed": "playwright test --headed",
-    "test:report": "playwright show-report",
+    "test:report": "playwright show-report playwright-report",
     "test:alerts": "playwright test tests/alerts.spec.js",
     "test:form": "playwright test tests/practice-form.spec.js",
     "test:textbox": "playwright test tests/text-box.spec.js",

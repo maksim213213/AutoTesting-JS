@@ -7,48 +7,43 @@
 //   • Multiselect         → "Black" and "Blue"
 
 import { test, expect } from './fixtures.js';
+import { SelectMenuPage } from '../pages/SelectMenuPage.js';
 
 test.describe('Select Menu', () => {
+  let select;
+
   test.beforeEach(async ({ page }) => {
-    await page.goto('/select-menu');
+    select = new SelectMenuPage(page);
+    await select.open();
   });
 
-  test('Select Value — Group 2, option 1', async ({ page }) => {
-    await page.locator('#withOptGroup').click();
-    await page.getByRole('option', { name: 'Group 2, option 1' }).click();
-
-    await expect(page.locator('#withOptGroup')).toContainText('Group 2, option 1');
+  test('Select Value — Group 2, option 1', async () => {
+    await select.pickSelectValue('Group 2, option 1');
+    await expect(select.selectValue).toContainText('Group 2, option 1');
   });
 
-  test('Select One — Other', async ({ page }) => {
-    await page.locator('#selectOne').click();
-    await page.getByRole('option', { name: 'Other' }).click();
-
-    await expect(page.locator('#selectOne')).toContainText('Other');
+  test('Select One — Other', async () => {
+    await select.pickSelectOne('Other');
+    await expect(select.selectOne).toContainText('Other');
   });
 
-  test('Old Style Select Menu — Green', async ({ page }) => {
-    await page.selectOption('#oldSelectMenu', { label: 'Green' });
-
-    const selectedText = await page.locator('#oldSelectMenu option:checked').textContent();
-    expect(selectedText?.trim()).toBe('Green');
+  test('Old Style Select Menu — Green', async () => {
+    await select.pickOldStyle('Green');
+    expect(await select.getOldStyleSelectedText()).toBe('Green');
   });
 
-  test('Multiselect drop down — Black and Blue', async ({ page }) => {
-    // The multiselect input id is react-select-4-input (4th react-select on page).
-    // Walk up to the react-select container using XPath.
-    const multiContainer = page.locator('#react-select-4-input').locator('xpath=ancestor::div[contains(@class,"-container")][1]');
+  test('Multiselect drop down — Black and Blue', async () => {
+    await select.pickMulti(['Black', 'Blue']);
+    await expect(select.multiContainer).toContainText('Black');
+    await expect(select.multiContainer).toContainText('Blue');
+  });
 
-    // Scope option clicks to react-select-4 so they don't collide
-    // with the identically-named options in the native <select> above.
-    // In multiselect the dropdown stays open after each pick — no need to re-open.
-    await multiContainer.click();
-    await page.locator('[id^="react-select-4-option"]').filter({ hasText: 'Black' }).click();
-    await page.locator('[id^="react-select-4-option"]').filter({ hasText: 'Blue' }).click();
-
-    await page.keyboard.press('Escape');
-
-    await expect(multiContainer).toContainText('Black');
-    await expect(multiContainer).toContainText('Blue');
+  // Negative scenario: before any user interaction, the three react-select
+  // dropdowns show placeholders, not real values. (The native old-style
+  // select has a pre-chosen default — "Red" — and is excluded from this check.)
+  test('Negative — before any selection dropdowns show placeholders', async () => {
+    await expect(select.selectValue).toContainText('Select Option');
+    await expect(select.selectOne).toContainText('Select Title');
+    await expect(select.multiContainer).toContainText('Select...');
   });
 });

@@ -3,68 +3,84 @@
 // Covers all four alert buttons and verifies dialog text / confirm behaviour
 
 import { test, expect } from './fixtures.js';
+import { faker } from '@faker-js/faker';
+import { AlertsPage } from '../pages/AlertsPage.js';
 
 test.describe('Alerts page', () => {
+  let alerts;
+
   test.beforeEach(async ({ page }) => {
-    await page.goto('/alerts');
+    alerts = new AlertsPage(page);
+    await alerts.open();
   });
 
-  test('Button 1 — click button to see alert', async ({ page }) => {
-    page.once('dialog', async (dialog) => {
+  test('Button 1 — click button to see alert', async () => {
+    alerts.onceDialog(async (dialog) => {
       expect(dialog.type()).toBe('alert');
       expect(dialog.message()).toBe('You clicked a button');
       await dialog.accept();
     });
 
-    await page.click('#alertButton');
+    await alerts.clickAlertButton();
   });
 
-  test('Button 2 — alert appears after 5 seconds', async ({ page }) => {
-    page.once('dialog', async (dialog) => {
-      expect(dialog.type()).toBe('alert');
-      expect(dialog.message()).toBe('This alert appeared after 5 seconds');
-      await dialog.accept();
-    });
+  test('Button 2 — alert appears after 5 seconds', async () => {
+    // Register the dialog wait BEFORE the click so the listener exists when
+    // the timer fires 5 s later; the click is fire-and-forget.
+    const dialogPromise = alerts.waitForDialog();
+    await alerts.clickTimerAlertButton();
+    const dialog = await dialogPromise;
 
-    await page.click('#timerAlertButton');
-    // wait up to 8 s for the timed alert to fire
-    await page.waitForEvent('dialog', { timeout: 8000 });
+    expect(dialog.type()).toBe('alert');
+    expect(dialog.message()).toBe('This alert appeared after 5 seconds');
+    await dialog.accept();
   });
 
-  test('Button 3 — confirm alert accepted', async ({ page }) => {
-    page.once('dialog', async (dialog) => {
+  test('Button 3 — confirm alert accepted', async () => {
+    alerts.onceDialog(async (dialog) => {
       expect(dialog.type()).toBe('confirm');
       expect(dialog.message()).toBe('Do you confirm action?');
       await dialog.accept();
     });
 
-    await page.click('#confirmButton');
-
-    await expect(page.locator('#confirmResult')).toHaveText('You selected Ok');
+    await alerts.clickConfirmButton();
+    await expect(alerts.confirmResult).toHaveText('You selected Ok');
   });
 
-  test('Button 3 — confirm alert dismissed', async ({ page }) => {
-    page.once('dialog', async (dialog) => {
+  test('Button 3 — confirm alert dismissed', async () => {
+    alerts.onceDialog(async (dialog) => {
       expect(dialog.type()).toBe('confirm');
       await dialog.dismiss();
     });
 
-    await page.click('#confirmButton');
-
-    await expect(page.locator('#confirmResult')).toHaveText('You selected Cancel');
+    await alerts.clickConfirmButton();
+    await expect(alerts.confirmResult).toHaveText('You selected Cancel');
   });
 
-  test('Button 4 — prompt alert with custom text', async ({ page }) => {
-    const inputText = 'Playwright test';
+  // Negative scenario: user dismisses the prompt instead of accepting.
+  // The page should not display the "You entered ..." result.
+  test('Negative — Button 4: prompt dismissed → no result text shown', async () => {
+    alerts.onceDialog(async (dialog) => {
+      expect(dialog.type()).toBe('prompt');
+      await dialog.dismiss();
+    });
 
-    page.once('dialog', async (dialog) => {
+    await alerts.clickPromptButton();
+
+    // The result element is rendered only after the prompt is accepted with text.
+    await expect(alerts.promptResult).toBeHidden();
+  });
+
+  test('Button 4 — prompt alert with custom text', async () => {
+    const inputText = faker.person.fullName();
+
+    alerts.onceDialog(async (dialog) => {
       expect(dialog.type()).toBe('prompt');
       expect(dialog.message()).toBe('Please enter your name');
       await dialog.accept(inputText);
     });
 
-    await page.click('#promtButton');
-
-    await expect(page.locator('#promptResult')).toHaveText(`You entered ${inputText}`);
+    await alerts.clickPromptButton();
+    await expect(alerts.promptResult).toHaveText(`You entered ${inputText}`);
   });
 });

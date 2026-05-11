@@ -19,10 +19,24 @@ export const test = base.extend({
       await page.route(pattern, (route) => route.abort());
     }
 
-    // Inject CSS before page scripts run to hide the sticky ad banner
+    // Inject CSS before page scripts run to hide every floating ad / footer
+    // (Firefox is stricter about "element stable" checks, so overlays that move
+    // or load late will fail clicks unless removed entirely.)
     await page.addInitScript(() => {
       const style = document.createElement('style');
-      style.textContent = '#fixedban, .footer-parent { display: none !important; }';
+      style.textContent = `
+        #fixedban,
+        .footer-parent,
+        .adplus-anchor,
+        #adplus-anchor,
+        iframe[id^="google_ads"],
+        iframe[src*="googlesyndication"],
+        div[id^="google_ads"] {
+          display: none !important;
+          visibility: hidden !important;
+          height: 0 !important;
+        }
+      `;
       (document.head ?? document.documentElement).appendChild(style);
     });
 
