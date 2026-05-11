@@ -22,9 +22,10 @@ export class ToolTipsPage extends BasePage {
 
   async hoverAndGetTooltipText(trigger) {
     await trigger.scrollIntoViewIfNeeded();
-    // `force: true` — the "Contrary" and "1.10.32" links use `javascript:` hrefs that
-    // throw a React security error, which Firefox treats as element instability.
-    await trigger.hover({ force: true });
+    // Fire `mouseover` directly instead of `hover()` — in headless CI runners
+    // synthetic cursor movement doesn't always trigger react-bootstrap's
+    // OverlayTrigger listener. dispatchEvent is deterministic across browsers.
+    await trigger.dispatchEvent('mouseover');
     await this.tooltip.waitFor({ state: 'visible', timeout: 10000 });
     return this.tooltip.textContent();
   }
