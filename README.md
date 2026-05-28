@@ -63,6 +63,7 @@ npm run test:form
 npm run test:textbox
 npm run test:tooltips
 npm run test:select
+npm run test:bookstore   # API + UI workflow (Swagger Demo API)
 ```
 
 ### Отчёты о прогоне
@@ -177,6 +178,8 @@ Workflow [.github/workflows/playwright.yml](.github/workflows/playwright.yml) з
 | [TextBoxPage.js](pages/TextBoxPage.js) | `/text-box` | `fillForm({...})`, `submit()` |
 | [ToolTipsPage.js](pages/ToolTipsPage.js) | `/tool-tips` | `hoverAndGetTooltipText(trigger)`, `link(text)` |
 | [SelectMenuPage.js](pages/SelectMenuPage.js) | `/select-menu` | `pickSelectValue()`, `pickSelectOne()`, `pickOldStyle()`, `pickMulti(options)` |
+| [LoginPage.js](pages/LoginPage.js) | `/login` | `login(userName, password)` |
+| [ProfilePage.js](pages/ProfilePage.js) | `/profile` | `waitForLoaded()`, `bookByTitle(title)`, `getBookTitles()`, `getSessionToken()` |
 
 ---
 
@@ -241,6 +244,57 @@ Workflow [.github/workflows/playwright.yml](.github/workflows/playwright.yml) з
 | Select One | Other | react-select |
 | Old Style Select | Green | нативный `<select>` |
 | Multiselect | Black + Blue | react-select multiselect |
+
+---
+
+## API + UI сценарий — Swagger Demo API (BookStore)
+
+Файл [`tests/bookstore-workflow.spec.js`](tests/bookstore-workflow.spec.js) — комбинированный
+**API + UI** тест, который проходит полный сквозной сценарий работы с книжным магазином
+demoqa. Шесть шагов оформлены через `test.step()`, поэтому каждый отдельно виден в HTML-отчёте.
+
+### Что покрывает
+
+| Шаг | Действие | Endpoint / UI | Проверки |
+|---|---|---|---|
+| 1 | Создание пользователя | `POST /Account/v1/User` | `201`, в ответе `userID` и `username` |
+| 2 | Аутентификация | `POST /Account/v1/GenerateToken` + `POST /Account/v1/Authorized` | `200`, `status: Success`, валидный `token`, `Authorized → true` |
+| 3 | Добавление 2 книг | `GET /BookStore/v1/Books` → `POST /BookStore/v1/Books` | `201`; повторный `GET /Account/v1/User/{id}` содержит оба ISBN |
+| 4 | Логин через UI | `/login` → `/profile` | имя пользователя и обе книги отображаются в коллекции |
+| 5 | Удаление книги | `DELETE /BookStore/v1/Book` | `204`; удалённый ISBN пропал, второй остался |
+| 6 | Проверка удаления в UI | reload `/profile` | удалённой книги нет, вторая на месте |
+
+### Как запустить API-тесты
+
+```bash
+npm install
+npx playwright install chromium firefox
+
+# весь сценарий в обоих браузерах
+npm run test:bookstore
+
+# только Chromium / Firefox
+npx playwright test tests/bookstore-workflow.spec.js --project=chromium
+npx playwright test tests/bookstore-workflow.spec.js --project=firefox
+```
+
+> Все данные (имя пользователя, пароль) генерируются случайно через faker —
+> см. [`helpers/data.js`](helpers/data.js). Пароль гарантированно проходит политику
+> demoqa (заглавная + строчная буква, цифра, спецсимвол, 8+ символов).
+
+### Структура
+
+| Файл | Назначение |
+|---|---|
+| [`api/BookStoreApiClient.js`](api/BookStoreApiClient.js) | обёртка над `APIRequestContext`: методы для всех endpoint'ов Account / BookStore |
+| [`helpers/data.js`](helpers/data.js) | генератор случайных валидных учётных данных |
+| [`pages/LoginPage.js`](pages/LoginPage.js) | POM страницы `/login` |
+| [`pages/ProfilePage.js`](pages/ProfilePage.js) | POM страницы `/profile` (коллекция книг, чтение токена сессии) |
+
+> **Нюанс токена:** demoqa хранит только один активный токен на пользователя — логин
+> через UI (шаг 4) выпускает новый токен и обесценивает полученный в шаге 2. Поэтому
+> для удаления (шаг 5) тест берёт токен текущей UI-сессии из cookie `token`
+> (`ProfilePage.getSessionToken()`), чтобы API и UI работали в одной сессии.
 
 ---
 

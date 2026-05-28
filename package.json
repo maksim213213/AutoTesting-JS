@@ -13,7 +13,8 @@
     "test:form": "playwright test tests/practice-form.spec.js",
     "test:textbox": "playwright test tests/text-box.spec.js",
     "test:tooltips": "playwright test tests/tool-tips.spec.js",
-    "test:select": "playwright test tests/select-menu.spec.js"
+    "test:select": "playwright test tests/select-menu.spec.js",
+    "test:bookstore": "playwright test tests/bookstore-workflow.spec.js"
   },
   "repository": {
     "type": "git",
