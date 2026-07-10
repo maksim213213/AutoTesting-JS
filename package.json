@@ -1,34 +1,16 @@
 {
-  "name": "autotesting-js",
+  "name": "swagger-demo-api-test",
   "version": "1.0.0",
-  "description": "",
-  "main": "index.js",
+  "description": "API and UI automation for the DemoQA Swagger Demo Book Store",
+  "private": true,
   "scripts": {
     "test": "playwright test",
-    "test:chromium": "playwright test --project=chromium",
-    "test:firefox": "playwright test --project=firefox",
-    "test:headed": "playwright test --headed",
-    "test:report": "playwright show-report playwright-report",
-    "test:alerts": "playwright test tests/alerts.spec.js",
-    "test:form": "playwright test tests/practice-form.spec.js",
-    "test:textbox": "playwright test tests/text-box.spec.js",
-    "test:tooltips": "playwright test tests/tool-tips.spec.js",
-    "test:select": "playwright test tests/select-menu.spec.js"
+    "test:api": "playwright test --grep @api",
+    "test:ui": "cross-env SLOWMO=800 playwright test --grep @ui",
+    "report": "playwright show-report"
   },
-  "repository": {
-    "type": "git",
-    "url": "git+https://github.com/maksim213213/AutoTesting-JS.git"
-  },
-  "keywords": [],
-  "author": "",
-  "license": "ISC",
-  "type": "module",
-  "bugs": {
-    "url": "https://github.com/maksim213213/AutoTesting-JS/issues"
-  },
-  "homepage": "https://github.com/maksim213213/AutoTesting-JS#readme",
   "devDependencies": {
-    "@faker-js/faker": "^10.4.0",
-    "@playwright/test": "^1.59.1"
+    "@playwright/test": "^1.42.0",
+    "cross-env": "^7.0.3"
   }
 }
